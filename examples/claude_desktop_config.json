@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "spring-actuator": {
+      "command": "java",
+      "args": [
+        "-jar", "/absolute/path/to/actuator-mcp-server.jar",
+        "--actuator-mcp.targets[0].name=orders",
+        "--actuator-mcp.targets[0].base-url=http://localhost:8080/actuator",
+        "--actuator-mcp.targets[1].name=payments",
+        "--actuator-mcp.targets[1].base-url=http://localhost:8081/actuator",
+        "--actuator-mcp.targets[1].username=actuator",
+        "--actuator-mcp.targets[1].password=change-me",
+        "--actuator-mcp.allow-writes=true"
+      ]
+    }
+  }
+}

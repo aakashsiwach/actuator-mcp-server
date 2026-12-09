@@ -1,0 +1,30 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the tool you called, what you expected, and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Server configuration
+      description: How you start the server (remove secrets).
+      render: shell
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: actuator-mcp-server, Java, Spring Boot version of the target app, AI client
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server log
+      description: Relevant lines from actuator-mcp-server.log in your temp folder.
+      render: text

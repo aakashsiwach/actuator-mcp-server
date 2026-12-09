@@ -1,0 +1,30 @@
+# STDIO MCP server: stdout carries the protocol, so nothing else may be printed to it.
+spring:
+  application:
+    name: actuator-mcp-server
+  main:
+    web-application-type: none
+    banner-mode: off
+  ai:
+    mcp:
+      server:
+        name: actuator-mcp-server
+        version: 0.1.0
+        type: SYNC
+        stdio: true
+        instructions: >-
+          Inspect running Spring Boot applications through Spring Boot Actuator.
+          Call list_targets to see the configured apps, and diagnose for a one-call health check.
+
+logging:
+  pattern:
+    console:
+  file:
+    name: ${java.io.tmpdir}/actuator-mcp-server.log
+
+# Targets to inspect. Usually passed as command-line arguments from the MCP client config,
+# e.g. --actuator-mcp.targets[0].name=orders --actuator-mcp.targets[0].base-url=http://localhost:8080/actuator
+actuator-mcp:
+  allow-writes: false
+  timeout: 10s
+  max-response-chars: 20000

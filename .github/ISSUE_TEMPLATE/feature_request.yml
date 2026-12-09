@@ -1,0 +1,22 @@
+name: Feature or new tool
+description: Suggest a new tool or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to ask your AI assistant?
+      description: Describe the question or task, e.g. "Why didn't my DataSource auto-configuration apply?"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed tool or change
+      description: Which Actuator endpoint(s) it would use and what it should return.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to implement this (alone or pairing with someone)
