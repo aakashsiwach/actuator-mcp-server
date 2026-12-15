@@ -150,3 +150,39 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). If this saves you a debugging session, a
 ## License
 
 [Apache License 2.0](LICENSE)
+
+## Architecture and security boundaries
+
+```mermaid
+flowchart LR
+  CLIENT[AI client: Claude / Cursor / Copilot] <-->|MCP over STDIO| SERVER[Actuator MCP server]
+  SERVER --> TOOLS[Typed MCP tools]
+  TOOLS --> POLICY[Target allow-list and write gate]
+  POLICY --> CLIENTHTTP[Actuator HTTP client]
+  CLIENTHTTP -->|GET by default| APP1[Spring Boot app: orders]
+  CLIENTHTTP -->|GET by default| APP2[Spring Boot app: payments]
+  POLICY -. explicit opt-in POST .-> LOG[Actuator logger endpoint]
+```
+
+The server is a diagnostic bridge, not a general-purpose HTTP proxy. Configure only trusted Actuator base URLs on a management network. Keep Actuator endpoints behind application authentication and network controls; do not expose `env`, `beans`, `threaddump` or `logfile` publicly.
+
+| Control | Default / expected behavior |
+|---|---|
+| Target selection | Only explicitly configured target names are addressable |
+| HTTP methods | Read-only GET tools by default |
+| Runtime writes | `set_log_level` requires `actuator-mcp.allow-writes=true` |
+| Authentication | Optional per-target Basic or bearer credentials; bearer takes precedence |
+| Response size | Bounded by `actuator-mcp.max-response-chars` |
+| Upstream errors | Sanitized status/action guidance; upstream response bodies are not returned |
+
+### Test and verify
+
+Run the full Maven verification suite (including unit tests):
+
+```bash
+mvn -B clean verify
+```
+
+The tests use `MockRestServiceServer` for deterministic Actuator HTTP contracts. They do not prove compatibility with every Spring Boot Actuator version or a live secured target. Before connecting a real application, verify endpoint exposure, authentication, TLS/network policy and least-privilege management access in a non-production environment. Never paste real tokens or upstream environment values into issue reports.
+
+For the test coverage map and manual integration checklist, see [docs/TESTING-AND-SECURITY.md](docs/TESTING-AND-SECURITY.md).
