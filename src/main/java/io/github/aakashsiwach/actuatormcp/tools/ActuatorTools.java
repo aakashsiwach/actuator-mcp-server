@@ -98,7 +98,7 @@ public class ActuatorTools {
             @ToolParam(description = TARGET_DESC, required = false) String target,
             @ToolParam(description = "Metric name, e.g. jvm.memory.used") String metricName,
             @ToolParam(description = "Optional tags in key:value form", required = false) List<String> tags) {
-        requireText(metricName, "metricName");
+        requirePathSegment(metricName, "metricName", "[A-Za-z0-9_.-]+");
         Map<String, List<String>> query = (tags == null || tags.isEmpty()) ? Map.of() : Map.of("tag", tags);
         JsonNode metric = client.get(target, "/metrics/" + metricName, query);
         return write(metric);
@@ -109,7 +109,7 @@ public class ActuatorTools {
     public String getEnvProperty(
             @ToolParam(description = TARGET_DESC, required = false) String target,
             @ToolParam(description = "Property name, e.g. spring.datasource.url") String propertyName) {
-        requireText(propertyName, "propertyName");
+        requirePathSegment(propertyName, "propertyName", "[A-Za-z0-9_.-]+");
         return write(client.get(target, "/env/" + propertyName));
     }
 
@@ -196,7 +196,7 @@ public class ActuatorTools {
             throw new ActuatorException("Changing log levels is disabled. Start the MCP server with "
                     + "actuator-mcp.allow-writes=true to allow it.");
         }
-        requireText(loggerName, "loggerName");
+        requirePathSegment(loggerName, "loggerName", "[A-Za-z0-9_.$-]+");
         String normalized = StringUtils.hasText(level) && !"null".equalsIgnoreCase(level)
                 ? level.trim().toUpperCase(Locale.ROOT) : null;
         if (normalized != null && !LOG_LEVELS.contains(normalized)) {
@@ -320,6 +320,14 @@ public class ActuatorTools {
     private static void requireText(String value, String name) {
         if (!StringUtils.hasText(value)) {
             throw new ActuatorException("Parameter '" + name + "' is required.");
+        }
+    }
+
+    private static void requirePathSegment(String value, String name, String allowedPattern) {
+        requireText(value, name);
+        if (!value.matches(allowedPattern)) {
+            throw new ActuatorException(
+                    "Parameter '" + name + "' contains unsupported path characters.");
         }
     }
 
