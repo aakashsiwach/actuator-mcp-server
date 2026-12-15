@@ -186,4 +186,32 @@ class ActuatorToolsTest {
 
         assertThat(tools.getInfo("orders")).contains("[truncated");
     }
+
+
+    @Test
+    void metricNameCannotEscapeItsActuatorEndpoint() {
+        ActuatorTools tools = tools(false, target("orders"));
+
+        assertThatThrownBy(() -> tools.getMetric("orders", "../../env", List.of()))
+                .isInstanceOf(ActuatorException.class)
+                .hasMessageContaining("unsupported path characters");
+    }
+
+    @Test
+    void environmentPropertyCannotInjectAnotherActuatorPath() {
+        ActuatorTools tools = tools(false, target("orders"));
+
+        assertThatThrownBy(() -> tools.getEnvProperty("orders", "../health"))
+                .isInstanceOf(ActuatorException.class)
+                .hasMessageContaining("unsupported path characters");
+    }
+
+    @Test
+    void loggerNameCannotEscapeTheLoggerEndpoint() {
+        ActuatorTools tools = tools(true, target("orders"));
+
+        assertThatThrownBy(() -> tools.setLogLevel("orders", "../env", "DEBUG"))
+                .isInstanceOf(ActuatorException.class)
+                .hasMessageContaining("unsupported path characters");
+    }
 }
